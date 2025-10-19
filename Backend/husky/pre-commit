@@ -1,0 +1,43 @@
+#!/bin/bash
+set -e
+
+echo "Gradle Build started"
+./gradlew clean build -x test --stacktrace
+
+if [ $? -ne 0 ]; then
+  echo "Build failed - Skipping SonarQube scan"
+  exit 1
+fi
+
+# SonarQube scan
+echo "Starting SonarQube analysis"
+./gradlew sonar -Dsonar.projectKey=ab-service \
+  -Dsonar.host.url=${SONAR_HOST} \
+  -Dsonar.token=${SONAR_TOKEN}
+
+echo "Waiting for 15 seconds to generate and update SonarQube report"
+sleep 15
+
+chmod +x .husky/scripts/so.sh
+.husky/scripts/so.sh
+
+git status --porcelain > /tmp/git_status_before.txt
+
+# Call to LLM for code fixes
+echo "Running AI-based code fixes"
+python3 .husky/scripts/main.py
+
+git status --porcelain > /tmp/git_status_after.txt
+
+if ! diff /tmp/git_status_before.txt /tmp/git_status_after.txt >/dev/null; then
+  echo ""
+  echo "Some files were modified automatically by LLM model due to detected vulnerabilities:"
+  echo "Commit blocked. Please review the changes, fix vulnerabilities, and re-run the commit."
+  echo ""
+  git --no-pager diff --name-only
+  exit 1
+else
+  echo "No files were modified by LLM. Proceeding with commit."
+fi
+
+rm -rf .husky/tmp

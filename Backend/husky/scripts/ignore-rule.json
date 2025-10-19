@@ -1,0 +1,312 @@
+{
+  "unsafe_rules": [
+    {
+      "key": "java:S100",
+      "name": "Method names should comply with a naming convention",
+      "reason": "Renaming a public or protected method is a breaking API change that will affect other files calling this method."
+    },
+    {
+      "key": "java:S101",
+      "name": "Class names should comply with a naming convention",
+      "reason": "Renaming a public class is a breaking change that requires updating all references and import statements across the project."
+    },
+    {
+      "key": "java:S114",
+      "name": "Interface names should comply with a naming convention",
+      "reason": "Renaming a public interface is a breaking change for all implementing classes and usages in other files."
+    },
+    {
+      "key": "java:S116",
+      "name": "Field names should comply with a naming convention",
+      "reason": "Renaming a public or protected field is a breaking API change for any code that directly accesses it from another file."
+    },
+    {
+      "key": "java:S118",
+      "name": "Abstract class names should comply with a naming convention",
+      "reason": "Renaming a public abstract class is a breaking change for all subclasses and usages throughout the codebase."
+    },
+    {
+      "key": "java:S119",
+      "name": "Type parameter names should comply with a naming convention",
+      "reason": "Changing a generic type parameter name in a public class or method alters its public API, which can break client code using reflection or explicit type arguments."
+    },
+    {
+      "key": "java:S120",
+      "name": "Package names should comply with a naming convention",
+      "reason": "Changing a package name requires updating the package declaration in every file within it and all import statements that reference those files across the project."
+    },
+    {
+      "key": "java:S1104",
+      "name": "Class variable fields should not have public accessibility",
+      "reason": "The fix changes a public field to private and adds getters/setters. This is a significant breaking change for any external code that directly accessed the field."
+    },
+    {
+      "key": "java:S1133",
+      "name": "Deprecated code should be removed",
+      "reason": "Removing a public or protected deprecated element is a breaking API change for any client code that has not yet migrated away from it."
+    },
+    {
+      "key": "java:S1172",
+      "name": "Unused method parameters should be removed",
+      "reason": "Removing a parameter from a public or protected method changes its signature, breaking all existing calls to it from other files."
+    },
+    {
+      "key": "java:S1258",
+      "name": "Classes and enums with private members should have a constructor",
+      "reason": "Adding a new constructor can remove the implicit default public constructor, breaking any code that relied on it (e.g., `new MyClass()`)."
+    },
+    {
+      "key": "java:S1598",
+      "name": "Package declaration should match source file directory",
+      "reason": "The fix requires either moving the file to a new directory or changing its package name, both of which are project-wide breaking changes."
+    },
+    {
+      "key": "java:S1610",
+      "name": "Abstract classes without fields should be converted to interfaces",
+      "reason": "Converting an abstract class to an interface is a major breaking change. Any subclass that used `extends` must be changed to use `implements`, which affects other files."
+    },
+    {
+      "key": "java:S1694",
+      "name": "An abstract class should have both abstract and concrete methods",
+      "reason": "The fix suggests converting a class to an interface or making it concrete with a private constructor, both of which are major breaking changes for existing subclasses."
+    },
+    {
+      "key": "java:S1845",
+      "name": "Methods and field names should not be the same or differ only by capitalization",
+      "reason": "The fix requires renaming either a public/protected field or a method, which is a breaking API change."
+    },
+    {
+      "key": "java:S1996",
+      "name": "Files should not contain only one top-level class or interface each",
+      "reason": "The fix involves moving a top-level class to a new file, which will affect import statements in other files and potentially build configurations."
+    },
+    {
+      "key": "java:S2047",
+      "name": "The names of methods with boolean return values should start with \"is\" or \"has\"",
+      "reason": "Renaming a public getter method is a breaking API change."
+    },
+    {
+      "key": "java:S2176",
+      "name": "Class names should not shadow interfaces or superclasses",
+      "reason": "The fix requires renaming the class, which is a breaking change for all other files that use it."
+    },
+    {
+      "key": "java:S2177",
+      "name": "Child class methods named for parent class methods should be overrides",
+      "reason": "The fix often requires changing a method's signature to correctly override the parent, which is a breaking change for any existing callers."
+    },
+    {
+      "key": "java:S2229",
+      "name": "Methods should not call same-class methods with incompatible \"@Transactional\" values",
+      "reason": "The fix involves changing the transaction propagation type. This alters the method's transactional contract, which can have unintended side effects on other services that call this method and rely on its original behavior."
+    },
+    {
+      "key": "java:S2230",
+      "name": "Methods with Spring proxying annotations should be public",
+      "reason": "The fix changes a method's visibility from private/protected to public, which is a breaking API change as it exposes a previously internal method."
+    },
+    {
+      "key": "java:S2325",
+      "name": "\"private\" and \"final\" methods that don't access instance data should be \"static\"",
+      "reason": "Making a public or protected `final` method `static` is a breaking API change. Callers must change from instance-based calls (`myObject.method()`) to static calls (`MyClass.method()`)."
+    },
+    {
+      "key": "java:S2326",
+      "name": "Unused type parameters should be removed",
+      "reason": "Removing a type parameter from a public class or method is a breaking API change that will cause compilation errors in any client code that was specifying that parameter."
+    },
+    {
+      "key": "java:S2387",
+      "name": "Child class fields should not shadow parent class fields",
+      "reason": "The fix requires renaming a field. If the field is protected or public, this is a breaking change for external code."
+    },
+    {
+      "key": "java:S2638",
+      "name": "Method overrides should not change contracts",
+      "reason": "The fix changes nullability annotations (e.g., from `@NotNull` to `@Nullable`) on an overriding method's signature. This alters the public contract of the method, which can break callers relying on the original, stricter contract."
+    },
+    {
+      "key": "java:S2974",
+      "name": "Classes without \"public\" constructors should be \"final\"",
+      "reason": "Adding the `final` keyword prevents a class from being extended, which would break any subclasses defined in other files."
+    },
+    {
+      "key": "java:S3038",
+      "name": "Abstract methods should not be redundant",
+      "reason": "Removing a redundant abstract method could cause a compilation error in a child class in another file that explicitly uses '@Override' on that method."
+    },
+    {
+      "key": "java:S3242",
+      "name": "Method parameters should be declared with base types",
+      "reason": "Changing a method parameter's type from a specific implementation (e.g., `ArrayList`) to a general interface (e.g., `List`) is a breaking change for any client code that relied on methods specific to the original implementation."
+    },
+    {
+      "key": "java:S3305",
+      "name": "Factory method injection should be used in \"@Configuration\" classes",
+      "reason": "The fix refactors the @Bean method signature to use parameter injection. This could break other parts of the code that might be calling this @Bean method directly."
+    },
+    {
+      "key": "java:S3306",
+      "name": "Constructor injection should be used instead of field injection",
+      "reason": "The fix removes the default constructor and adds a new one with injected parameters. Any code in other files that instantiates this class using its default constructor will be broken."
+    },
+    {
+      "key": "java:S3414",
+      "name": "Tests should be kept in a dedicated source directory",
+      "reason": "The fix requires moving files to a different source directory, which is a project structure modification beyond a single-file patch."
+    },
+    {
+      "key": "java:S3750",
+      "name": "Spring \"@Controller\" classes should not use \"@Scope\"",
+      "reason": "The fix removes a non-singleton scope, changing the bean's lifecycle. This is a major behavioral change that will break any part of the application that depends on receiving a new instance of this bean."
+    },
+    {
+      "key": "java:S3751",
+      "name": "\"@RequestMapping\" methods should not be \"private\"",
+      "reason": "The fix changes the method's visibility to public, altering the public API of the class."
+    },
+    {
+      "key": "java:S3752",
+      "name": "Allowing both safe and unsafe HTTP methods is security-sensitive",
+      "reason": "The fix restricts allowed HTTP methods for an endpoint. This is a breaking change for any client application that was using one of the now-removed methods."
+    },
+    {
+      "key": "java:S3753",
+      "name": "\"@Controller\" classes that use \"@SessionAttributes\" must call \"setComplete\" on their \"SessionStatus\" objects",
+      "reason": "The fix requires adding a completely new @RequestMapping method. This exposes a new public API endpoint, which should not be done automatically."
+    },
+    {
+      "key": "java:S4288",
+      "name": "Spring components should use constructor injection",
+      "reason": "The fix replaces field injection with constructor injection, which removes the implicit default constructor and breaks any external code that uses it."
+    },
+    {
+      "key": "java:S4601",
+      "name": "\"HttpSecurity\" URL patterns should be correctly ordered",
+      "reason": "The fix reorders security rules, which directly changes the application's security behavior. An automatic patch could inadvertently expose sensitive endpoints or block legitimate access."
+    },
+    {
+      "key": "java:S4602",
+      "name": "\"@SpringBootApplication\" and \"@ComponentScan\" should not be used in the default package",
+      "reason": "The fix requires moving the class into a named package, a project-wide structural change that will break all import statements."
+    },
+    {
+      "key": "java:S4604",
+      "name": "\"@EnableAutoConfiguration\" should be fine-tuned",
+      "reason": "The fix modifies the application's core configuration by adding an 'exclude' list or replacing it with '@Import's. This can easily break the application if a required bean is accidentally excluded."
+    },
+    {
+      "key": "java:S4605",
+      "name": "Spring beans should be considered by \"@ComponentScan\"",
+      "reason": "The fix involves modifying the arguments to `@ComponentScan` or moving files to a scanned package, affecting the entire Spring application context."
+    },
+    {
+      "key": "java:S5803",
+      "name": "Class members annotated with \"@VisibleForTesting\" should not be accessed from production code",
+      "reason": "The fix requires refactoring the calling production code, which is guaranteed to be in a different file and source set (`src/main/java`). A patch on the file where the member is defined cannot fix this issue."
+    },
+    {
+      "key": "java:S5804",
+      "name": "Allowing user enumeration is security-sensitive",
+      "reason": "The fix involves changing the type of exception thrown. This is an API change that would break any external error-handling logic that specifically catches the original exception type."
+    },
+    {
+      "key": "java:S5808",
+      "name": "Authorizations should be based on strong decisions",
+      "reason": "The fix changes authorization logic to deny access. This is a critical behavioral change that could unintentionally block legitimate users and must be manually reviewed."
+    },
+    {
+      "key": "java:S6809",
+      "name": "Methods with Spring proxy should not be called via \"this\"",
+      "reason": "The fix requires a significant refactoring: injecting the bean into itself. This changes the bean's wiring and could introduce circular dependency issues, making it unsafe for an automated patch."
+    },
+    {
+      "key": "java:S6810",
+      "name": "Async methods should return void or Future",
+      "reason": "The fix requires changing the method's return type, which is a breaking API change for any code in other files that calls this method."
+    },
+    {
+      "key": "java:S6818",
+      "name": "\"@Autowired\" should only be used on a single constructor",
+      "reason": "The fix involves removing the '@Autowired' annotation from one or more constructors. This changes which constructor Spring uses, potentially leading to runtime errors."
+    },
+    {
+      "key": "java:S6820",
+      "name": "Methods annotated with @Transactional(readOnly = true) should not modify state",
+      "reason": "The fix requires a developer's decision: either remove the state-modifying code or change the annotation to `readOnly = false`. An automated patch cannot know the correct business logic or transactional intent."
+    },
+    {
+      "key": "java:S6829",
+      "name": "\"@Autowired\" should be used when multiple constructors are provided",
+      "reason": "An automated tool cannot know which constructor is the correct one to annotate for dependency injection; making the wrong choice would break the application."
+    },
+    {
+      "key": "java:S6830",
+      "name": "Bean names should adhere to the naming conventions",
+      "reason": "The fix renames a bean. Any other bean in the application that injects this bean by its old name (e.g., using '@Qualifier') will be broken."
+    },
+    {
+      "key": "java:S6831",
+      "name": "\"@Qualifier\" should not be used on \"@Bean\" methods",
+      "reason": "The fix changes how a bean is named. This can break dependency injection in other components that were using the qualifier to resolve ambiguity."
+    },
+    {
+      "key": "java:S6832",
+      "name": "Non-singleton Spring beans should not be injected into singleton beans",
+      "reason": "The fix requires a major architectural refactoring (e.g., injecting an 'ObjectFactory'). This changes the type of the injected field and how it's used, which is beyond a simple local patch."
+    },
+    {
+      "key": "java:S6833",
+      "name": "\"@Controller\" should be replaced with \"@RestController\"",
+      "reason": "Changing '@Controller' to '@RestController' will break any method that was intended to return a view name for server-side rendering."
+    },
+    {
+      "key": "java:S6862",
+      "name": "Beans in \"@Configuration\" class should have different names",
+      "reason": "The fix requires renaming a @Bean method, which also changes the default name of the bean. This will break any other component that depends on that bean by its original name."
+    },
+    {
+      "key": "java:S7178",
+      "name": "Injecting data into static fields is not supported by Spring",
+      "reason": "The recommended fix is to make the field non-static. This will break any code in other files that was accessing the field in a static way (e.g., MyClass.myStaticField)."
+    },
+    {
+      "key": "java:S7179",
+      "name": "@Cacheable and @CachePut should not be combined",
+      "reason": "The fix requires removing either `@Cacheable` or `@CachePut`. An automated tool cannot know the developer's intent regarding the desired caching behavior, and making the wrong choice will alter application performance and correctness."
+    },
+    {
+      "key": "java:S7180",
+      "name": "@Cache* annotations should only be applied on concrete classes",
+      "reason": "The fix requires editing at least two files: the interface (to remove the annotation) and the concrete class (to add it). This is not a single-file patch."
+    },
+    {
+      "key": "java:S3776",
+      "name": "Large Method, Brain Method",
+      "reason": "AI Limitations"
+    },
+    {
+      "key": "java:S1452",
+      "name": "Remove usage of generic wildcard type.",
+      "reason": "Multi File Context Required"
+    },
+    {
+      "key": "java:S2386"
+    },
+    {
+      "key": "java:S2187"
+    },
+    {
+      "key": "java:S1135"
+    },
+    {
+      "key": "java:S112"
+    },
+    {
+      "key": "java:S1130"
+    },
+    {
+      "key": "java:S1874"
+    }
+  ]
+}

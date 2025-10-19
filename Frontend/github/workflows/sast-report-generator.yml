@@ -1,0 +1,73 @@
+name: Pre-commit Checks
+
+on:
+  push:
+
+env:
+  HUSKY: 0
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Use public npm registry
+        run: echo "registry=https://registry.npmjs.org/" > .npmrc
+
+      - name: Install dependencies
+        run: pnpm install
+        env:
+          HUSKY: 0
+
+      - name: Run linter
+        run: pnpm lint
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: Install Semgrep
+        run: pip install semgrep
+
+      - name: Run Semgrep SAST scan
+        id: semgrep
+        continue-on-error: true
+        run: |
+          mkdir -p reports
+          semgrep --config=auto --error --exclude .github --json > reports/sast-report.json
+
+      - name: Run AI Code Fixer and Create PR on Vulnerability
+        if: steps.semgrep.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}``
+        run: |
+          git config core.hooksPath /dev/null
+          node scripts/ai-code-fixer.js
+          
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          
+          BRANCH_NAME="fix/semgrep-vulnerabilities-${{ github.sha }}"
+          git checkout -b $BRANCH_NAME
+          
+          git add .
+          git commit -m "fix: Apply AI code fixes for Semgrep vulnerabilities"
+          
+          git push origin $BRANCH_NAME
+          
+          gh pr create --title "Fix: Semgrep Vulnerabilities" --body "This PR contains AI-generated fixes for vulnerabilities found by Semgrep." --base "${{ github.ref_name }}"

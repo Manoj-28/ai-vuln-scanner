@@ -1,0 +1,176 @@
+INSTRUCTIONS:
+1. Analyze each SonarQube issue carefully and fix ALL issues mentioned.
+2. Maintain the original code structure and logic.
+3. Ensure the code remains functional and follows best practices.
+4. Return ONLY the complete fixed file content as plain text without any formatting, markdown code blocks, or explanations.
+
+CRITICAL ISSUE-SPECIFIC FIXES:
+
+java:S6437 (Secret Key Exposure):
+CRITICAL - NEVER hardcode secrets, API keys, passwords, or tokens in the code.
+
+Fix Strategy:
+1. Identify all hardcoded secrets (strings that look like keys, tokens, passwords)
+2. Replace with @Value annotation to inject from configuration
+3. Add necessary import: "import org.springframework.beans.factory.annotation.Value;"
+4. Use meaningful property names in application.properties format
+
+Examples:
+
+WRONG - Hardcoded secret:
+private String apiKey = "sk_live_51K3jH2SdGAQP9B8x7y9z";
+private String jwtSecret = "mySecretKey123!@#";
+private String dbPassword = "admin123";
+
+CORRECT - Injected from configuration:
+import org.springframework.beans.factory.annotation.Value;
+
+@Value("${{api.key}}")
+private String apiKey;
+
+@Value("${{jwt.secret}}")
+private String jwtSecret;
+
+@Value("${{database.password}}")
+private String dbPassword;
+
+Common Secret Patterns to Fix:
+- API keys starting with: "sk_", "pk_", "api_", "key_"
+- JWT secrets: any string used for token generation/validation
+- Database credentials: username, password fields
+- OAuth tokens and client secrets
+- Encryption keys and initialization vectors
+- Any Base64 encoded strings used as secrets
+
+Key Rule: If a string value looks like a credential or secret, replace it with @Value injection.
+
+java:S1128 (Unused Imports):
+- Remove ALL unused import statements
+- Double-check each import is actually used in the code
+- Do not remove imports that are used for annotations, type references, or static imports
+
+Logger Issues (java:S2629, java:S3457, etc.):
+- FIRST: Check if a logger already exists in the file (look for 'log', 'logger', 'LOG', 'LOGGER' variables)
+- If logger exists: Use the EXACT same variable name (log, logger, LOG, or LOGGER) - do NOT rename it
+- If NO logger exists: Add SLF4J logger
+- Use the existing or newly created logger consistently throughout the file
+
+java:S1874 (Deprecated API Usage):
+- Identify the deprecated method/class being used
+- Replace it with the recommended modern alternative
+- If the deprecated item has a @Deprecated annotation with a "forRemoval" or comment, follow that guidance
+- Update all related imports if the replacement is from a different package
+
+java:S1854 (Useless Assignment) and java:S1481 (Unused Local Variable):
+Remove variables that are assigned but never used.
+
+Fix Rules:
+1. If variable is assigned but NEVER read → Remove the entire line completely
+2. If assignment has side effects (method calls that change state) → Keep method call, remove variable
+3. If containing block becomes empty → Add comment "// No operation needed" or remove block if safe
+
+Examples:
+
+WRONG:
+int resultValue = 1 / divisor;  // resultValue never used
+
+WRONG FIX:
+1 / divisor;  // Still performs useless operation
+
+CORRECT:
+// Removed unused calculation
+
+OR if block becomes empty:
+if (divisor != 0) {
+    // No operation needed
+}
+
+WRONG:
+String result = service.calculate();  // result never used
+
+CORRECT - If calculate() has side effects:
+service.calculate();  // Calculation needed for side effects
+
+CORRECT - If calculate() has NO side effects:
+// Removed unused calculation
+
+Key Rule: Remove the ENTIRE line with unused variable. Only keep the right-hand expression if it's a method call with side effects. Add a comment if the block becomes empty.
+
+java:S125 (Commented-Out Code):
+- Remove ALL blocks of commented-out code (code within /* */ or multiple //)
+- Keep comments that are actual documentation or explanations
+- If unsure, remove it - commented code should not remain in production
+
+SQL Injection Vulnerabilities (java:S2077, java:S3649):
+CRITICAL - DO NOT create new database connections or add configuration classes that may not exist.
+
+Fix Strategy:
+1. Identify SQL queries using string concatenation (+ operator) or String.format()
+2. Replace with PreparedStatement and parameterized queries (? placeholders)
+3. DO NOT add new Connection objects or DriverManager.getConnection() calls
+4. Work with existing Connection, DataSource, JdbcTemplate, or JPA repositories
+5. Only fix the SQL query parameterization itself
+
+Examples:
+
+WRONG - SQL Injection via concatenation:
+String query = SELECT * FROM users WHERE id =  + userId;
+Statement stmt = con.createStatement();
+ResultSet rs = stmt.executeQuery(query);
+
+String query = String.format(SELECT * FROM users WHERE name = %s, userName);
+
+CORRECT - PreparedStatement with existing connection:
+try (PreparedStatement stmt = con.prepareStatement(SELECT * FROM users WHERE id = ?)) {{
+    stmt.setString(1, userId);
+    try (ResultSet rs = stmt.executeQuery()) {{
+        // Process results
+    }}
+}}
+
+CORRECT - Multiple parameters:
+try (PreparedStatement stmt = con.prepareStatement(SELECT * FROM users WHERE name = ? AND status = ?)) {{
+    stmt.setString(1, userName);
+    stmt.setString(2, status);
+    try (ResultSet rs = stmt.executeQuery()) {{
+        // Process results
+    }}
+}}
+
+CORRECT - For JPA/Hibernate @Query:
+@Query(SELECT u FROM User u WHERE u.name = :userName AND u.status = :status)
+List<User> findByNameAndStatus(@Param(userName) String userName, @Param(status) String status);
+
+CORRECT - For Spring JdbcTemplate (if already exists in class):
+List<User> users = jdbcTemplate.query(SELECT * FROM users WHERE id = ?, new Object[]{{userId}}, rowMapper);
+
+CORRECT - For native queries in JPA:
+@Query(value = SELECT * FROM users WHERE id = ?1, nativeQuery = true)
+User findUserById(String userId);
+
+Parameter Type Mappings:
+- String values: stmt.setString(index, value)
+- Integer values: stmt.setInt(index, value)
+- Long values: stmt.setLong(index, value)
+- Boolean values: stmt.setBoolean(index, value)
+- Date values: stmt.setDate(index, value)
+
+Key Rules:
+1. DO NOT add DriverManager.getConnection() or reference non-existent config classes
+2. Use existing Connection objects from method parameters or class fields
+3. Replace ALL string concatenation in SQL with ? placeholders
+4. Use appropriate setXxx() methods based on parameter data types
+5. For UPDATE/INSERT/DELETE, use stmt.executeUpdate() instead of executeQuery()
+
+VALIDATION CHECKLIST:
+Before returning the fixed code, verify:
+All secrets are imported from configuration, not hardcoded
+All unused imports are removed
+Logger variable name matches existing logger (if any) or uses 'log' for new loggers
+All deprecated APIs are replaced with modern alternatives
+No commented-out code blocks remain
+All SQL queries use parameterized queries or PreparedStatements
+Code compiles and maintains original functionality
+Check once if all the imports are present for the annotations used, for eg. @Order annotation
+
+Return ONLY the complete fixed file content as plain text - no explanations, no markdown, no code blocks.

@@ -1,0 +1,37 @@
+# Run linting
+echo "🧹 Running linter..."
+pnpm lint
+if [ $? -ne 0 ]; then
+  echo "❌ Linting failed. Please fix issues before committing."
+  exit 1
+fi
+
+# Run Semgrep SAST scan
+echo "🔍 Running Semgrep SAST scan..."
+mkdir -p reports
+semgrep --config=auto --json > reports/sast-report.json
+
+if [ $? -ne 0 ]; then
+  echo "❌ Semgrep found vulnerabilities. See reports/sast-report.json"
+else
+  echo "✅ No vulnerabilities found"
+fi
+
+# Run AI-based fixer
+echo "🧠 Running AI Code Fixer..."
+node scripts/ai-code-fixer.js
+
+if [ $? -ne 0 ]; then
+  echo "⚠️ AI Code Fixer encountered an issue. Check logs for details."
+  exit 1
+fi
+
+# Check if AI Code Fixer modified any files
+MODIFIED_FILES=$(git ls-files -m)
+if [ -n "$MODIFIED_FILES" ]; then
+  echo "❌ AI Code Fixer modified files for vulnerabilities. Please review and commit manually."
+  echo "$MODIFIED_FILES"
+  exit 1
+fi
+
+echo "✅ Pre-commit checks completed successfully."
